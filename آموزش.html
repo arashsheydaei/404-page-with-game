@@ -1,0 +1,117 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>آموزش صفحهٔ ۴۰۴ قابل‌بازی</title><style>body{max-width:900px;margin:40px auto;padding:24px;font:17px/2 Tahoma,sans-serif;background:#10131c;color:#e8ebf5}h1,h2,a{color:#a5f1d6}h1 em{font-style:normal;color:#b6a7ff}pre{direction:ltr;text-align:left;overflow:auto;background:#1a1f2e;color:#e8ebf5;padding:22px;border-radius:14px;font:14px/1.8 monospace}code{direction:ltr;unicode-bidi:isolate;background:#1a1f2e;padding:2px 7px;border-radius:6px}aside{border-right:4px solid #a5f1d6;padding:15px;background:#171c2b}</style>
+<h1>صفحهٔ <em>۴۰۴</em> قابل‌بازی</h1>
+<aside>ZIP را کامل استخراج کنید. برای دیدنِ نتیجه، <a href="404.html">404.html</a> را باز کنید. همهٔ فایل‌ها محلی‌اند و به نصب یا اینترنت نیاز ندارند.</aside>
+<h2>چی ساخته‌ایم؟</h2><p>وقتی کسی آدرسی را باز می‌کند که وجود ندارد، به‌جای صفحهٔ خطای خشک یک بازیِ کوتاه می‌بیند: شخصیت از روی سه «لینکِ خراب» می‌پرد و با رسیدن به مقصد، دکمهٔ «رفتن به سایت» ظاهر می‌شود. دکمهٔ «برگشت مستقیم به سایت» هم همیشه زیرِ بازی هست تا کسی مجبور به بازی نباشد.</p>
+<h2>۱. کدِ وضعیتِ واقعی 404</h2><p>اولین خطِ <code>404.php</code> این است: <code>http_response_code(404)</code>. یعنی صفحه ظاهرِ بازی دارد ولی سرور همچنان می‌گوید «این آدرس وجود ندارد»؛ موتورهای جست‌وجو آدرسِ اشتباه را ایندکس نمی‌کنند. <code>noindex</code> هم برای اطمینان آمده.</p>
+<h2>۲. بازی روی canvas</h2><p>همه‌چیز با Canvas و JavaScriptِ خالص کشیده می‌شود. هر فریم: جاذبه سرعتِ عمودیِ شخصیت را زیاد می‌کند، مانع‌ها به چپ می‌روند و برخوردِ دو مستطیل بررسی می‌شود. زمانِ هر فریم (<code>dt</code>) در حساب می‌آید تا بازی روی مانیتورِ ۶۰ و ۱۲۰ هرتز یک سرعت داشته باشد.</p>
+<h2>۳. کنترل</h2><p>Space، فلش بالا، W، یا لمسِ صفحه = پرش. با سه پرشِ موفق مسیر پیدا می‌شود؛ با برخورد، «تلاش دوباره» می‌آید. برای سخت‌ترکردن، <code>target</code> (تعدادِ مانع) یا سرعتِ <code>5.8</code> را در <code>404-game.js</code> زیاد کنید.</p>
+<h2>۴. نصب روی سایت</h2><p><b>سایتِ PHP:</b> <code>404.php</code>، <code>404-game.css</code>، <code>404-game.js</code> و پوشهٔ <code>fonts</code> را در ریشهٔ سایت بگذارید، بعد یک خط به تنظیمِ سرور اضافه کنید (در <code>server-config.txt</code> آمده):</p><pre>error_page 404 /404.php;          # Nginx
+ErrorDocument 404 /404.php        # Apache (.htaccess)</pre><p>بعد از تغییرِ Nginx: <code>nginx -t</code> و سپس <code>systemctl reload nginx</code>.</p>
+<p><b>سایتِ بدونِ PHP:</b> از <code>404.html</code> استفاده کنید. در این حالت کدِ 404 را خودِ سرور با همان تنظیم می‌فرستد (<code>error_page 404 /404.html;</code>). در <code>404.html</code> مسیرِ CSS و JS نسبی است؛ اگر 404 در زیرپوشه‌ها هم باید کار کند، آن‌ها را مثلِ <code>404.php</code> با <code>/</code> شروع کنید.</p>
+<h2>۵. تست</h2><p>یک آدرسِ ناموجود باز کنید (مثلاً <code>/this-page-does-not-exist</code>). در DevTools ← Network باید وضعیت <code>404</code> باشد، نه <code>200</code>.</p>
+<h2>۶. شخصی‌سازی</h2><p>رنگ‌ها در <code>404-game.css</code> و داخلِ تابعِ <code>draw</code> هستند (سبزِ <code>#a5f1d6</code> و بنفشِ <code>#b6a7ff</code>). اسمِ <code>arashcoder</code> بالای صفحه را در <code>404.php</code> با اسمِ سایتِ خودتان عوض کنید. فونت Vazirmatn (مجوزِ OFL) کنارِ فایل‌هاست.</p>
+<h2>دسترس‌پذیری</h2><p>بازی اختیاری است و لینکِ برگشت همیشه در دسترس. اگر «کاهشِ حرکت» در سیستم روشن باشد، لرزشِ صفحه هنگامِ برخورد خاموش می‌شود.</p>
+<p>آموزش و ارائه: arashcoder.dev</p><h2>404.php</h2><pre>&lt;?php
+http_response_code(404);
+header(&#x27;Content-Type: text/html; charset=UTF-8&#x27;);
+header(&#x27;Cache-Control: no-store&#x27;);
+?&gt;
+&lt;!doctype html&gt;
+&lt;html lang=&quot;fa&quot; dir=&quot;rtl&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+  &lt;meta name=&quot;robots&quot; content=&quot;noindex, follow&quot;&gt;
+  &lt;meta name=&quot;theme-color&quot; content=&quot;#10131c&quot;&gt;
+  &lt;title&gt;صفحه پیدا نشد · arashcoder&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;/404-game.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class=&quot;grain&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+  &lt;main class=&quot;shell&quot;&gt;
+    &lt;header class=&quot;topbar&quot;&gt;&lt;a class=&quot;brand&quot; href=&quot;/&quot;&gt;arashcoder&lt;span class=&quot;brand-dot&quot;&gt;.&lt;/span&gt;&lt;/a&gt;&lt;span class=&quot;top-tag&quot;&gt;ERROR / 404&lt;/span&gt;&lt;/header&gt;
+    &lt;div class=&quot;intro&quot;&gt;&lt;p class=&quot;eyebrow&quot;&gt;LOST IN THE CODE / 01&lt;/p&gt;&lt;h1&gt;این صفحه پیدا نشد.&lt;br&gt;&lt;em&gt;ولی بازی هنوز ادامه داره.&lt;/em&gt;&lt;/h1&gt;&lt;p class=&quot;lead&quot;&gt;از لینک‌های خراب رد شو و مسیر برگشت به سایت رو پیدا کن.&lt;/p&gt;&lt;/div&gt;
+    &lt;section class=&quot;game-panel&quot; aria-label=&quot;بازی صفحهٔ ۴۰۴&quot;&gt;
+      &lt;div class=&quot;game-head&quot;&gt;&lt;span&gt;&lt;i class=&quot;pulse&quot;&gt;&lt;/i&gt; 404 RUNNER&lt;/span&gt;&lt;span id=&quot;game-status&quot;&gt;آماده‌ای؟&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;canvas-wrap&quot;&gt;&lt;canvas id=&quot;game&quot; width=&quot;900&quot; height=&quot;480&quot; aria-label=&quot;بازی پرش از روی لینک‌های خراب&quot;&gt;&lt;/canvas&gt;&lt;div id=&quot;game-overlay&quot; class=&quot;game-overlay&quot;&gt;&lt;div class=&quot;overlay-number&quot;&gt;404&lt;/div&gt;&lt;p id=&quot;overlay-message&quot;&gt;مسیر برگشت را پیدا کن&lt;/p&gt;&lt;button id=&quot;start-button&quot; class=&quot;primary&quot; type=&quot;button&quot;&gt;شروع بازی &lt;span&gt;←&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;div class=&quot;game-foot&quot;&gt;&lt;span&gt;SPACE / ↑ / لمس صفحه = پرش&lt;/span&gt;&lt;span id=&quot;progress&quot;&gt;0 / 3&lt;/span&gt;&lt;/div&gt;
+    &lt;/section&gt;
+    &lt;div class=&quot;below&quot;&gt;&lt;a class=&quot;home-link&quot; href=&quot;/&quot;&gt;برگشت مستقیم به سایت &lt;span&gt;↗&lt;/span&gt;&lt;/a&gt;&lt;span&gt;NO DEAD ENDS HERE&lt;/span&gt;&lt;/div&gt;
+  &lt;/main&gt;
+  &lt;script src=&quot;/404-game.js&quot; defer&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre><h2>404-game.js</h2><pre>(() =&gt; {
+  const canvas = document.getElementById(&#x27;game&#x27;);
+  if (!canvas) return;
+  const ctx = canvas.getContext(&#x27;2d&#x27;);
+  const overlay = document.getElementById(&#x27;game-overlay&#x27;);
+  const message = document.getElementById(&#x27;overlay-message&#x27;);
+  const button = document.getElementById(&#x27;start-button&#x27;);
+  const status = document.getElementById(&#x27;game-status&#x27;);
+  const progress = document.getElementById(&#x27;progress&#x27;);
+  const W = 900, H = 480, floor = 372, target = 3;
+  const player = {x:145, y:floor-48, w:40, h:48, vy:0};
+  let mode = &#x27;ready&#x27;, obstacles = [], cleared = 0, tick = 0, last = 0, spawnIn = 85, shake = 0;
+  const reduced = matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches;
+  const rand = (a,b) =&gt; a + Math.random()*(b-a);
+  function start(){
+    mode=&#x27;playing&#x27;; obstacles=[]; cleared=0; tick=0; spawnIn=55; shake=0;
+    player.y=floor-player.h; player.vy=0;
+    progress.textContent=&#x27;0 / 3&#x27;; status.textContent=&#x27;مسیر را پیدا کن&#x27;; overlay.hidden=true;
+  }
+  function end(won){
+    mode=won?&#x27;won&#x27;:&#x27;lost&#x27;; overlay.hidden=false;
+    message.textContent=won?&#x27;پیداش کردی! حالا بریم صفحهٔ اصلی؟&#x27;:&#x27;به لینک خراب خوردی؛ دوباره امتحان کن!&#x27;;
+    button.innerHTML=won?&#x27;رفتن به سایت &lt;span&gt;←&lt;/span&gt;&#x27;:&#x27;تلاش دوباره &lt;span&gt;←&lt;/span&gt;&#x27;;
+    status.textContent=won?&#x27;مسیر پیدا شد&#x27;:&#x27;لینک شکسته!&#x27;;
+  }
+  function jump(){
+    if(mode===&#x27;ready&#x27;||mode===&#x27;lost&#x27;){start();return;}
+    if(mode===&#x27;won&#x27;){location.href=&#x27;/&#x27;;return;}
+    if(player.y&gt;=floor-player.h-1){player.vy=-20;}
+  }
+  button.addEventListener(&#x27;click&#x27;,()=&gt;{if(mode===&#x27;won&#x27;)location.href=&#x27;/&#x27;;else start();});
+  canvas.addEventListener(&#x27;pointerdown&#x27;,jump);
+  document.addEventListener(&#x27;keydown&#x27;,e=&gt;{if([&#x27;Space&#x27;,&#x27;ArrowUp&#x27;,&#x27;KeyW&#x27;].includes(e.code)){e.preventDefault();if(!e.repeat)jump();}});
+  function rect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+  function line(x,y,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();}
+  function draw(t){
+    const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,&#x27;#232b44&#x27;);bg.addColorStop(1,&#x27;#141927&#x27;);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    ctx.save();if(shake&gt;0&amp;&amp;!reduced){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.77;}
+    for(let i=0;i&lt;15;i++){let x=(i*131+73)%W,y=(i*83+28)%285;rect(x,y,2,2,1,&#x27;#7983a977&#x27;);}
+    ctx.font=&#x27;600 12px ui-monospace,monospace&#x27;;ctx.fillStyle=&#x27;#7e88a5&#x27;;ctx.fillText(&#x27;/missing-page&#x27;,40,60);ctx.fillText(&#x27;route: unknown&#x27;,W-178,60);
+    const glow=ctx.createRadialGradient(570,180,10,570,180,330);glow.addColorStop(0,&#x27;#a993ff13&#x27;);glow.addColorStop(1,&#x27;#a993ff00&#x27;);ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+    line(0,floor,W,floor,&#x27;#a89df184&#x27;,2);rect(0,floor,W,H-floor,0,&#x27;#101522&#x27;);
+    for(let i=0;i&lt;12;i++){let x=(i*95-(t*2)%95+95)%W;rect(x,floor+40,50,3,2,&#x27;#636c884c&#x27;);}
+    ctx.font=&#x27;800 128px ui-monospace,monospace&#x27;;ctx.fillStyle=&#x27;#ffffff08&#x27;;ctx.fillText(&#x27;404&#x27;,W-320,235);
+    obstacles.forEach(o=&gt;{
+      rect(o.x,o.y,o.w,o.h,10,&#x27;#ef7c9470&#x27;);rect(o.x+3,o.y+3,o.w-6,o.h-6,8,&#x27;#522839&#x27;);
+      line(o.x+10,o.y+11,o.x+o.w-10,o.y+o.h-11,&#x27;#ff9aae&#x27;,3);
+      line(o.x+o.w-10,o.y+11,o.x+10,o.y+o.h-11,&#x27;#ff9aae&#x27;,3);
+      ctx.font=&#x27;700 12px ui-monospace,monospace&#x27;;ctx.fillStyle=&#x27;#ffd1d9&#x27;;ctx.fillText(&#x27;404&#x27;,o.x+14,o.y-9);
+    });
+    rect(player.x-8,floor+8,player.w+18,7,6,&#x27;#00000055&#x27;);
+    const aura=ctx.createRadialGradient(player.x+20,player.y+24,5,player.x+20,player.y+24,85);aura.addColorStop(0,&#x27;#a5f1d630&#x27;);aura.addColorStop(1,&#x27;#a5f1d600&#x27;);ctx.fillStyle=aura;ctx.fillRect(player.x-65,player.y-65,170,170);
+    rect(player.x,player.y,player.w,player.h,11,&#x27;#a5f1d6&#x27;);rect(player.x+7,player.y+8,player.w-14,player.h-17,5,&#x27;#1c3c42&#x27;);
+    rect(player.x+12,player.y+19,5,5,2,&#x27;#a5f1d6&#x27;);rect(player.x+24,player.y+19,5,5,2,&#x27;#a5f1d6&#x27;);
+    rect(player.x+7,player.y+player.h-1,10,8,3,&#x27;#a5f1d6&#x27;);rect(player.x+25,player.y+player.h-1,10,8,3,&#x27;#a5f1d6&#x27;);
+    ctx.restore();
+  }
+  function update(dt){
+    if(mode!==&#x27;playing&#x27;)return;
+    const d=Math.min(dt/16.67,2);tick+=d;
+    player.vy+=.72*d;player.y=Math.min(floor-player.h,player.y+player.vy*d);if(player.y===floor-player.h)player.vy=0;
+    spawnIn-=d;
+    if(spawnIn&lt;=0&amp;&amp;cleared+obstacles.length&lt;target){obstacles.push({x:W+20,y:floor-47,w:51,h:47,passed:false});spawnIn=90;}
+    for(const o of obstacles){
+      o.x-=5.8*d;
+      if(!o.passed&amp;&amp;o.x+o.w&lt;player.x){o.passed=true;cleared++;progress.textContent=`${cleared} / ${target}`;status.textContent=cleared===target?&#x27;خروجی پیدا شد!&#x27;:&#x27;عالیه، ادامه بده&#x27;;if(cleared===target){end(true);break;}}
+      if(player.x+player.w-8&gt;o.x+8&amp;&amp;player.x+8&lt;o.x+o.w-8&amp;&amp;player.y+player.h-5&gt;o.y+7){shake=9;end(false);break;}
+    }
+    obstacles=obstacles.filter(o=&gt;o.x+o.w&gt;-10);
+  }
+  function frame(ts){const dt=last?ts-last:16.67;last=ts;update(dt);draw(ts*.06);requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+})();
+</pre></html>

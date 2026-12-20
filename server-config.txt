@@ -1,0 +1,9 @@
+# Nginx — داخلِ بلوکِ server:
+error_page 404 /404.php;
+
+# Apache — داخلِ .htaccess در ریشهٔ سایت:
+ErrorDocument 404 /404.php
+
+# سایتِ بدونِ PHP (فقط HTML):
+#   Nginx:  error_page 404 /404.html;
+#   Apache: ErrorDocument 404 /404.html
